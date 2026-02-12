@@ -1,37 +1,15 @@
-// import axios from 'axios'
-const axios = require('axios');
-const cheerio = require('cheerio');
+import wordsCountFromTxt from './withRegExp.js'
+import wordsCount from './wordsCount.js'
+import diff from './tools/diff.js'
+import parserNames from './parserNames.js'
+// import { loadHtml } from './loadHtml.js'
+// loadHtml('https://a-parser.com/')
 
-const withCheerio = async (url, wordLength) => {
-  let textBody = ''
-  try {
-    const res = await axios.get(url)
-    textBody = res.data
-  }
-  catch (error) {
-    console.error('Error fetching:', error)
-    return []; // Return empty array on error to prevent crashes
-  }
-  if (!textBody) return []; // Handle empty body
+const counter = wordsCount('words/data.html', 3)
+const countTxt = wordsCountFromTxt('words/innerText.txt', 3)
 
-  const $ = cheerio.load(textBody);
+const allParsers = parserNames('parsers/dataParsers.html', 'Название парсера')
+console.log(allParsers)
 
-  // Удаляем элементы, текст которых не должен учитываться
-  $('script, style, noscript, svg, header, footer').remove();
-
-  // Получаем текст всего тела документа
-  const text = $('body').text();
-
-  // Регулярное выражение для поиска слов (буквы и цифры)
-  // Поддерживает латиницу и кириллицу
-  const words = text.split(/[^a-zA-Zа-яА-ЯёЁ0-9]+/).filter(Boolean);
-
-  // Фильтруем слова длиной более wordLength
-  return words.filter(word => word.length > wordLength);
-}
-
-withCheerio('https://a-parser.com/docs/parsers', 3).then(words => {
-  console.log('Word count:', words.length);
-}).catch(err => {
-  console.error('Execution error:', err);
-});
+console.log(`Количество слов:\n${counter} (axios > cheerio)\n${countTxt} (.querySelector('body').innerText)`)
+console.log(`Погрешность: ${diff(counter, countTxt)} %`)
